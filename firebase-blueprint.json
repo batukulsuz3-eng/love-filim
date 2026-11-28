@@ -1,0 +1,410 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public profile visible to room participants without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "shortMessage": { "type": "string", "maxLength": 140 },
+        "isOnline": { "type": "boolean" },
+        "connectionState": {
+          "type": "string",
+          "enum": ["connecting", "connected", "weak", "reconnecting", "disconnected"]
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["active", "suspended", "banned"]
+        },
+        "totalSecondsTogether": { "type": "number" },
+        "moviesWatchedCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "isOnline", "connectionState", "createdAt", "updatedAt"]
+    },
+    "UserPrivateData": {
+      "title": "UserPrivateData",
+      "description": "Private user data including email, favorites, watch history, room history, and seen announcements.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 256 },
+        "favorites": { "type": "array", "description": "Max 50 favorite media items" },
+        "watchHistory": { "type": "array", "description": "Max 50 watch history entries" },
+        "roomHistory": { "type": "array", "description": "Max 20 recent rooms" },
+        "seenAnnouncementIds": { "type": "array", "description": "Max 100 seen announcement IDs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "WatchRoom": {
+      "title": "WatchRoom",
+      "description": "Couple watch party room holding synchronized playback state.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array", "description": "Bounded to max 2 participants" },
+        "ownerOnlyControl": { "type": "boolean" },
+        "locked": { "type": "boolean" },
+        "currentMedia": { "type": "object" },
+        "currentTime": { "type": "number" },
+        "isPlaying": { "type": "boolean" },
+        "playbackRate": { "type": "number" },
+        "mediaType": { "type": "string", "enum": ["none", "youtube", "html5", "upload"] },
+        "volume": { "type": "number" },
+        "themeId": { "type": "string", "maxLength": 64 },
+        "moviesWatched": { "type": "number" },
+        "totalSecondsTogether": { "type": "number" },
+        "lastUpdatedBy": { "type": "string", "maxLength": 128 },
+        "lastActionId": { "type": "string", "maxLength": 64 },
+        "lastUpdated": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "ownerId",
+        "participantIds",
+        "ownerOnlyControl",
+        "currentTime",
+        "isPlaying",
+        "playbackRate",
+        "mediaType",
+        "lastUpdated",
+        "createdAt"
+      ]
+    },
+    "RoomParticipant": {
+      "title": "RoomParticipant",
+      "description": "Participant presence and WebRTC/media status inside a room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "shortMessage": { "type": "string", "maxLength": 140 },
+        "isOnline": { "type": "boolean" },
+        "connectionState": {
+          "type": "string",
+          "enum": ["connecting", "connected", "weak", "reconnecting", "disconnected"]
+        },
+        "cameraEnabled": { "type": "boolean" },
+        "micEnabled": { "type": "boolean" },
+        "speakerEnabled": { "type": "boolean" },
+        "isTyping": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "isOnline", "connectionState", "cameraEnabled", "micEnabled", "speakerEnabled", "isTyping", "joinedAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time chat message in a watch room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "senderPhoto": { "type": "string", "maxLength": 1024 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "kind": { "type": "string", "enum": ["text", "love", "reaction"] },
+        "readBy": { "type": "array", "description": "Bounded to max 2 UIDs" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "senderId", "senderName", "text", "kind", "readBy", "createdAt"]
+    },
+    "RoomEvent": {
+      "title": "RoomEvent",
+      "description": "Synchronized playback or romantic animation event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": {
+          "type": "string",
+          "enum": ["play", "pause", "seek", "media_change", "rate", "subtitle", "heart", "hug", "kiss", "love_note"]
+        },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "senderId", "type", "createdAt"]
+    },
+    "RoomMediaItem": {
+      "title": "RoomMediaItem",
+      "description": "Playlist or uploaded media item in a watch room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "addedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "mediaType": { "type": "string", "enum": ["youtube", "html5", "upload"] },
+        "videoId": { "type": "string", "maxLength": 32 },
+        "duration": { "type": "number" },
+        "storagePath": { "type": "string", "maxLength": 512 },
+        "fileSize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "addedBy", "title", "url", "mediaType", "createdAt"]
+    },
+    "WebRTCSignal": {
+      "title": "WebRTCSignal",
+      "description": "WebRTC signaling message between room participants.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["offer", "answer", "ice-candidate", "hangup"] },
+        "sdp": { "type": "string", "maxLength": 16384 },
+        "sdpType": { "type": "string", "maxLength": 32 },
+        "candidate": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "senderId", "targetId", "type", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized LOVE SYNC administrator registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 256 },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt", "updatedAt"]
+    },
+    "UserBanRecord": {
+      "title": "UserBanRecord",
+      "description": "Server and rule enforced user suspension or permanent ban record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "type": { "type": "string", "enum": ["temporary", "permanent"] },
+        "active": { "type": "boolean" },
+        "expiresAtMs": { "type": "number" },
+        "bannedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "reason", "type", "active", "bannedBy", "createdAt", "updatedAt"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Global feature toggles and limits controlled by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 300 },
+        "allowRegistrations": { "type": "boolean" },
+        "allowRoomCreation": { "type": "boolean" },
+        "allowVideoUpload": { "type": "boolean" },
+        "allowCamera": { "type": "boolean" },
+        "allowMic": { "type": "boolean" },
+        "allowAnnouncements": { "type": "boolean" },
+        "aiGuardianEnabled": { "type": "boolean" },
+        "maxRoomsPerUser": { "type": "number" },
+        "maxUploadMb": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "maintenanceMode", "allowRegistrations", "allowRoomCreation", "allowVideoUpload", "allowCamera", "allowMic", "allowAnnouncements", "aiGuardianEnabled", "maxRoomsPerUser", "maxUploadMb", "updatedBy", "updatedAt"]
+    },
+    "GlobalAnnouncement": {
+      "title": "GlobalAnnouncement",
+      "description": "Real-time and scheduled announcement banners for users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "emoji": { "type": "string", "maxLength": 16 },
+        "colorTheme": { "type": "string", "enum": ["sapphire", "aurora", "emerald", "amber", "rose"] },
+        "animationType": { "type": "string", "enum": ["particles", "pulse", "slide", "glow"] },
+        "targetType": { "type": "string", "enum": ["all", "users"] },
+        "targetUids": { "type": "array", "description": "Bounded to max 50 targeted UIDs" },
+        "scheduledAtMs": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "message", "emoji", "colorTheme", "animationType", "targetType", "targetUids", "scheduledAtMs", "active", "createdBy", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Real-time support and admin direct messaging thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["open", "replied", "resolved"] },
+        "lastMessage": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdByRole": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "subject", "status", "lastMessage", "createdByRole", "createdAt", "updatedAt"]
+    },
+    "SupportReply": {
+      "title": "SupportReply",
+      "description": "Message inside a support ticket thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "senderRole": { "type": "string", "enum": ["user", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketId", "ticketOwnerId", "senderId", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "SecurityAuditLog": {
+      "title": "SecurityAuditLog",
+      "description": "Admin-only security and authentication audit records with KVKK retention.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "outcome": { "type": "string", "enum": ["success", "blocked", "failure"] },
+        "userAgentSummary": { "type": "string", "maxLength": 160 },
+        "networkHint": { "type": "string", "maxLength": 120 },
+        "ipMasked": { "type": "string", "maxLength": 64 },
+        "suspicious": { "type": "boolean" },
+        "retentionExpiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "eventType", "outcome", "userAgentSummary", "suspicious", "retentionExpiresAtMs", "createdAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable admin action audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "maxLength": 256 },
+        "actionType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "outcome": { "type": "string", "enum": ["success", "failure"] },
+        "details": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminUid", "adminEmail", "actionType", "outcome", "details", "createdAt"]
+    },
+    "GuardianIncident": {
+      "title": "GuardianIncident",
+      "description": "AI Guardian error detection, Gemini analysis, test, and repair history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fingerprint": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "module": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sanitizedMessage": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "status": {
+          "type": "string",
+          "enum": ["detected", "analyzing", "patched", "verified", "failed", "rolled_back", "awaiting_approval"]
+        },
+        "attemptCount": { "type": "number" },
+        "geminiAnalysis": { "type": "string", "maxLength": 4000 },
+        "rootCause": { "type": "string", "maxLength": 1000 },
+        "proposedFix": { "type": "string", "maxLength": 4000 },
+        "testResult": { "type": "string", "maxLength": 1000 },
+        "requiresAdminApproval": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fingerprint", "module", "severity", "title", "sanitizedMessage", "status", "attemptCount", "requiresAdminApproval", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public user profiles for watch party display."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateData" },
+      "description": "Private PII and personal history isolated per owner."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/WatchRoom" },
+      "description": "Active couple watch party rooms and synced playback state."
+    },
+    "/rooms/{roomId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/RoomParticipant" },
+      "description": "Participants in a watch room with live media/connection states."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time chat messages scoped to a room."
+    },
+    "/rooms/{roomId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/RoomEvent" },
+      "description": "Synced playback and romantic reaction events scoped to a room."
+    },
+    "/rooms/{roomId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/RoomMediaItem" },
+      "description": "Shared playlist and uploaded video items scoped to a room."
+    },
+    "/rooms/{roomId}/signals/{signalId}": {
+      "schema": { "$ref": "#/entities/WebRTCSignal" },
+      "description": "WebRTC offer, answer, and ICE candidate signaling documents."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized administrator accounts."
+    },
+    "/bannedUsers/{userId}": {
+      "schema": { "$ref": "#/entities/UserBanRecord" },
+      "description": "Active temporary and permanent user bans."
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "Global platform feature toggles and limits."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/GlobalAnnouncement" },
+      "description": "Global and user-targeted real-time announcements."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User support tickets and admin direct messages."
+    },
+    "/supportTickets/{ticketId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/SupportReply" },
+      "description": "Replies inside a support ticket thread."
+    },
+    "/securityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityAuditLog" },
+      "description": "Admin-only authentication and suspicious activity logs."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Immutable admin action audit trail."
+    },
+    "/guardianIncidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/GuardianIncident" },
+      "description": "AI Guardian incidents, Gemini root-cause analyses, and repair results."
+    }
+  }
+}

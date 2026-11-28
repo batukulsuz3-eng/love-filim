@@ -1,0 +1,36 @@
+name: LOVE SYNC AI Guardian CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, "guardian/fix-*"]
+  workflow_dispatch:
+
+jobs:
+  verify-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Firestore security rules audit
+        run: npx eslint firestore.rules
+
+      - name: Unit & Security Rules tests
+        run: npx --yes tsx --test src/utils/loveSync.test.ts firestore.rules.test.ts
+
+      - name: Production Vite build check
+        run: npm run build
